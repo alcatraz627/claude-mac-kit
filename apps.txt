@@ -1,3 +1,5 @@
 # Apps that carry a vendored copy of the kit. One absolute app root per line.
 /Users/alcatraz627/Code/Claude/sys-monitor
 /Users/alcatraz627/Code/Claude/audio-doctor
+/Users/alcatraz627/Code/Personal/ntfsutil/app
+/Users/alcatraz627/Code/Personal/controlelr
