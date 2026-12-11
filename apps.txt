@@ -4,3 +4,4 @@
 /Users/alcatraz627/Code/Personal/ntfsutil/app
 /Users/alcatraz627/Code/Personal/controlelr
 /Users/alcatraz627/Code/Claude/i-dream/tools/widget2
+/Users/alcatraz627/Code/Claude/switchboard-mac
