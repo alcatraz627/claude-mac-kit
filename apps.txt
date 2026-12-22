@@ -5,3 +5,4 @@
 /Users/alcatraz627/Code/Personal/controlelr
 /Users/alcatraz627/Code/Claude/i-dream/tools/widget2
 /Users/alcatraz627/Code/Claude/switchboard-mac
+/Users/alcatraz627/Code/local-models/dictation/app
