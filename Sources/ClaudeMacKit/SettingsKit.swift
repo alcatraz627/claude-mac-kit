@@ -540,7 +540,7 @@ public enum SettingsKit {
             Link(destination: url) {
                 VStack(spacing: 6 * k) {
                     Image(systemName: symbol).font(.system(size: 15 * k, weight: .medium)).foregroundStyle(Color.accentColor).frame(height: 20 * k)
-                    Text(title).font(.system(size: 11 * k, weight: .medium)).foregroundStyle(Color.primary).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title).font(.system(size: 11 * k, weight: .medium)).foregroundStyle(Color.primary).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, 6 * k)
                 }
                 .frame(maxWidth: .infinity).frame(height: 58 * k)
                 .background(Color.accentColor.opacity(over ? 0.12 : 0)).modifier(Surface())
