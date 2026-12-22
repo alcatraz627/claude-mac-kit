@@ -1,6 +1,6 @@
 # ClaudeMacKit
 
-The code every Claude-made Mac app shares, kept once: the app menu, Dock presence and the translucent backdrop.
+The code every Claude-made Mac app shares, kept once: the app menu, Dock presence, the translucent backdrop and the resize edge of a floating window.
 
 This folder is the one source. Apps do not depend on it. Each app keeps a copy under `Vendor/ClaudeMacKit/` and compiles it as source, so every app repo builds on its own.
 
