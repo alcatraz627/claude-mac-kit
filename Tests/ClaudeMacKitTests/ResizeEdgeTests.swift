@@ -28,6 +28,21 @@ import Testing
         #expect(ResizeEdge.resized(f, .right, by: NSPoint(x: 50, y: 70), minimum: least) == NSRect(x: 100, y: 100, width: 450, height: 300))
     }
 
+    @Test func theGlowTakesThePlaceOfTheWindowsShadow() {
+        let edge = ResizeEdge(NSView())
+        let w = NSWindow(contentRect: NSRect(x: -5000, y: -5000, width: 420, height: 320), styleMask: [.borderless], backing: .buffered, defer: false)
+        w.contentView = edge
+        w.hasShadow = true
+        edge.light(.right, over: true)
+        #expect(!w.hasShadow)
+        edge.light([], over: false)
+        #expect(w.hasShadow)
+        // a window that never had one is not given one
+        w.hasShadow = false
+        edge.light(.right, over: true); edge.light([], over: false)
+        #expect(!w.hasShadow)
+    }
+
     @Test func contentThatWillNotShrinkDoesNotPushTheWindowAway() {
         let inner = NSView()
         inner.widthAnchor.constraint(greaterThanOrEqualToConstant: 300).isActive = true
