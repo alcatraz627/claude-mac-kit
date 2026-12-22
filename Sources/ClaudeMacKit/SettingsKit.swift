@@ -241,7 +241,10 @@ public enum SettingsKit {
                 VStack(alignment: .leading, spacing: 2 * k) {
                     Header(facts, icon: { icon }, back: { back }).padding(.bottom, 8 * k)
                     ForEach(Array(pages.enumerated()), id: \.element.id) { i, p in
-                        PageRow(p.title, p.symbol, p.tint, on: p.id == chosen) { chosen = p.id }
+                        PageRow(p.title, p.symbol, p.tint, on: p.id == chosen) {
+                            chosen = p.id
+                            if focused != nil { focused = p.id }   // the keyboard ring goes with the page
+                        }
                             .keyboardShortcut(KeyEquivalent(Character("\(min(i + 1, 9))")), modifiers: .command)
                             .focused($focused, equals: p.id)
                     }
@@ -254,8 +257,6 @@ public enum SettingsKit {
                 .frame(width: 210 * k)
                 .frame(maxHeight: .infinity)
                 .background(VisualEffect(material: .sidebar).ignoresSafeArea())
-                // The keyboard ring goes with the chosen page, not the one last tabbed to.
-                .onChange(of: chosen) { now in if focused != nil { focused = now } }
                 Divider()
                 VStack(alignment: .leading, spacing: 0) {
                     Text(pages.first { $0.id == chosen }?.title ?? "").font(.system(size: 18 * k, weight: .semibold))
