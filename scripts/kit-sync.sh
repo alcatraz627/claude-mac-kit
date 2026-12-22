@@ -15,6 +15,8 @@ set -euo pipefail
 KIT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${KIT}/Sources/ClaudeMacKit"
 DEST_REL="Vendor/ClaudeMacKit"
+# The widget side. It is compiled into a widget only, so it sits apart.
+WIDGET_REL="Vendor/ClaudeMacWidget"
 
 CHECK=0
 if [[ "${1:-}" == "--check" ]]; then
@@ -70,6 +72,9 @@ for app in "${APPS[@]}"; do
             echo "DRIFT ${name}: ${dest} differs from the kit"
             diff -rq -x VENDORED.md "${SRC}" "${dest}" | sed 's/^/    /' || true
             drift=1
+        elif [[ -d "${app}/${WIDGET_REL}" ]] && ! diff -rq "${KIT}/Widget" "${app}/${WIDGET_REL}" >/dev/null; then
+            echo "DRIFT ${name}: ${app}/${WIDGET_REL} differs from the kit"
+            drift=1
         else
             echo "ok    ${name}"
         fi
@@ -80,6 +85,8 @@ for app in "${APPS[@]}"; do
     # Copy only .swift files; --delete drops a file the kit no longer has, and
     # the --exclude keeps VENDORED.md (and anything else) out of both.
     rsync -a --delete --include='*.swift' --exclude='*' "${SRC}/" "${dest}/"
+    # Only an app that has widgets keeps their half: make the folder once.
+    if [[ -d "${app}/${WIDGET_REL}" ]]; then rsync -a --delete "${KIT}/Widget/" "${app}/${WIDGET_REL}/"; fi
     cat > "${dest}/VENDORED.md" <<EOF
 # Vendored copy of ClaudeMacKit
 
