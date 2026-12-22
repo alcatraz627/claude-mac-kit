@@ -20,17 +20,18 @@ extension SettingsKit {
     }
 
     public struct TopBar<Icon: View, Back: View>: View {
-        let facts: Facts, state: String, tabs: [Page], settings: [Page], icon: Icon, back: Back
+        let facts: Facts, state: String, tone: Color?, tabs: [Page], settings: [Page], icon: Icon, back: Back
         @Binding var place: String
         @Binding var look: Look
         @Binding var size: Size
         @Environment(\.settingsKitScale) private var k
 
         /// `tabs` are the app's own, and may end with an "about". `settings` are
-        /// the pages of its Settings tab, which goes before About.
-        public init(_ facts: Facts, state: String, tabs: [Page], settings: [Page], place: Binding<String>,
+        /// the pages of its Settings tab, which goes before About. `tone` colours
+        /// a dot before the state, which says the same in words.
+        public init(_ facts: Facts, state: String, tone: Color? = nil, tabs: [Page], settings: [Page], place: Binding<String>,
                     look: Binding<Look>, size: Binding<Size>, @ViewBuilder icon: () -> Icon, @ViewBuilder back: () -> Back) {
-            (self.facts, self.state, self.tabs, self.settings, self.icon, self.back) = (facts, state, tabs, settings, icon(), back())
+            (self.facts, self.state, self.tone, self.tabs, self.settings, self.icon, self.back) = (facts, state, tone, tabs, settings, icon(), back())
             (_place, _look, _size) = (place, look, size)
         }
 
@@ -69,7 +70,10 @@ extension SettingsKit {
                 icon.frame(width: 42 * k, height: 42 * k)
                 VStack(alignment: .leading, spacing: 1 * k) {
                     Text(facts.name).font(.system(size: 15 * k, weight: .semibold))
-                    Text(state).font(.system(size: 11.5 * k)).foregroundStyle(.secondary)
+                    HStack(spacing: 5 * k) {
+                        if let tone { Circle().fill(tone).frame(width: 7 * k, height: 7 * k) }
+                        Text(state).font(.system(size: 11.5 * k)).foregroundStyle(.secondary)
+                    }
                 }
                 .lineLimit(1)
                 Spacer(minLength: 8 * k)
@@ -77,7 +81,10 @@ extension SettingsKit {
                 HStack(spacing: 6 * k) { LookPicker($look); SizePicker($size) }
             }
             .padding(.horizontal, 12 * k).padding(.vertical, 10 * k)
-            .background(back)
+            // The picture steps back where there are words or controls on it.
+            .background(back.mask(LinearGradient(stops: [.init(color: .black.opacity(0.3), location: 0), .init(color: .black.opacity(0.3), location: 0.26),
+                                                         .init(color: .black, location: 0.42), .init(color: .black, location: 0.56),
+                                                         .init(color: .black.opacity(0.22), location: 0.7)], startPoint: .leading, endPoint: .trailing)))
             .modifier(Surface())
         }
     }
