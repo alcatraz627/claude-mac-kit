@@ -66,6 +66,54 @@ struct HangingPanelTests {
         #expect(closed == 2 && !outside.justClosed)
     }
 
+    @Test func aNewPressOnTheIconOpensAtOnce() {
+        let item = NSStatusBar.system.statusItem(withLength: 0)
+        defer { NSStatusBar.system.removeStatusItem(item) }
+        let outside = OutsideClick(icon: item) {}
+        var presses: UInt32 = 7
+        outside.presses = { presses }
+        outside.pressed(left: true, onIcon: false)
+        #expect(outside.justClosed)
+        presses += 1
+        #expect(!outside.justClosed, "a second press is not the one that closed the panel")
+    }
+
+    @Test func onePanelTallerThanTheScreenScrolls() async throws {
+        final class Model: ObservableObject { @Published var height: CGFloat = 3000 }
+        struct Tall: View { @ObservedObject var m: Model; var body: some View { Color.red.frame(width: 200, height: m.height) } }
+        let icon = NSWindow(contentRect: NSRect(x: 200, y: 700, width: 20, height: 24), styleMask: .borderless, backing: .buffered, defer: true)
+        let area = try #require((icon.screen ?? NSScreen.main)?.visibleFrame), m = Model()
+        func open() -> HangingPanel {
+            let p = HangingPanel(), host = NSHostingController(rootView: Tall(m: m))
+            host.sizingOptions = [.preferredContentSize]
+            p.contentViewController = host
+            p.hang(below: icon.contentView!)
+            return p
+        }
+        func scroll(_ p: HangingPanel) -> NSScrollView? { p.contentView as? NSScrollView }
+        func soon(_ done: () -> Bool) async -> Bool {
+            for _ in 0..<60 where !done() { try? await Task.sleep(nanoseconds: 50_000_000) }
+            return done()
+        }
+        let p = open()
+        #expect(p.frame.minY >= area.minY && p.frame.width == 200)
+        #expect(scroll(p)?.documentView?.frame.height == 3000 && scroll(p)?.documentVisibleRect.minY == 0)
+        m.height = 150
+        #expect(await soon { p.frame.height == 150 }, "it follows its content back down")
+        // One that fits is left as it is, until it grows past the foot of the screen.
+        let q = open()
+        #expect(scroll(q) == nil && q.frame.height == 150)
+        let top = q.frame.maxY
+        m.height = 3000
+        #expect(await soon { scroll(q) != nil && q.frame.minY >= area.minY })
+        #expect(q.frame.maxY == top && scroll(q)?.documentView?.frame.height == 3000)
+    }
+
+    @Test func aRehearsalTakesAnyDistance() {
+        let w = NSWindow(contentRect: NSRect(x: -5000, y: -5000, width: 300, height: 300), styleMask: .borderless, backing: .buffered, defer: true)
+        #expect(KitRehearsal(into: NSTemporaryDirectory()) { w }.run("scroll -2147483648") == 0)
+    }
+
     @Test func theFirstPressOnAPanelThatLostTheKeyboardTakesItBack() {
         let p = HangingPanel(), card = HangingPanel(interactive: false)
         #expect(p.canBecomeKey && !card.canBecomeKey && !p.canBecomeMain && card.ignoresMouseEvents)
