@@ -55,6 +55,11 @@ kit_commit() {
     echo "${c}"
 }
 
+# An app has the widget half when it has the folder, or when a script that builds it uses it.
+has_widget() {
+    [[ -d "$1/${WIDGET_REL}" ]] || grep -qs "${WIDGET_REL}" "$1"/*.sh "$1"/scripts/*.sh "$1"/Widget/*.sh
+}
+
 drift=0
 for app in "${APPS[@]}"; do
     dest="${app}/${DEST_REL}"
@@ -72,7 +77,10 @@ for app in "${APPS[@]}"; do
             echo "DRIFT ${name}: ${dest} differs from the kit"
             diff -rq -x VENDORED.md "${SRC}" "${dest}" | sed 's/^/    /' || true
             drift=1
-        elif [[ -d "${app}/${WIDGET_REL}" ]] && ! diff -rq "${KIT}/Widget" "${app}/${WIDGET_REL}" >/dev/null; then
+        elif has_widget "${app}" && [[ ! -d "${app}/${WIDGET_REL}" ]]; then
+            echo "DRIFT ${name}: ${app}/${WIDGET_REL} is missing"
+            drift=1
+        elif has_widget "${app}" && ! diff -rq "${KIT}/Widget" "${app}/${WIDGET_REL}" >/dev/null; then
             echo "DRIFT ${name}: ${app}/${WIDGET_REL} differs from the kit"
             drift=1
         else
@@ -85,8 +93,7 @@ for app in "${APPS[@]}"; do
     # Copy only .swift files; --delete drops a file the kit no longer has, and
     # the --exclude keeps VENDORED.md (and anything else) out of both.
     rsync -a --delete --include='*.swift' --exclude='*' "${SRC}/" "${dest}/"
-    # Only an app that has widgets keeps their half: make the folder once.
-    if [[ -d "${app}/${WIDGET_REL}" ]]; then rsync -a --delete "${KIT}/Widget/" "${app}/${WIDGET_REL}/"; fi
+    if has_widget "${app}"; then mkdir -p "${app}/${WIDGET_REL}"; rsync -a --delete "${KIT}/Widget/" "${app}/${WIDGET_REL}/"; fi
     cat > "${dest}/VENDORED.md" <<EOF
 # Vendored copy of ClaudeMacKit
 

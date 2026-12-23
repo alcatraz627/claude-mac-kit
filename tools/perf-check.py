@@ -64,7 +64,7 @@ def running(name):
 
 
 def watch(pid, seconds):
-    """CPU in each second as a percent of one core, wakeups a second, and memory at the end in MB."""
+    """CPU in each second and over the whole time as a percent of one core, wakeups a second, and memory at the end in MB."""
     tick, trace, first = tick_seconds(), [], read(pid)
     if first is None:
         return None
@@ -77,7 +77,9 @@ def watch(pid, seconds):
             return None
         trace.append((usage.user + usage.system - last.user - last.system) * tick / (now - then) * 100)
         last, then = usage, now
-    return trace, (last.wakeups - first.wakeups) / (then - began), last.memory / 1048576
+    # Not the mean of the seconds: on a busy Mac one look can cover several of them.
+    whole = (last.user + last.system - first.user - first.system) * tick / (then - began) * 100
+    return trace, whole, (last.wakeups - first.wakeups) / (then - began), last.memory / 1048576
 
 
 def rhythm(trace):
@@ -165,8 +167,7 @@ def main():
     if seen is None:
         print(f"{path}: it quit, or it belongs to another user")
         return 2
-    trace, wakeups, memory = seen
-    mean = sum(trace) / len(trace)
+    trace, mean, wakeups, memory = seen
     print(f"copy      {path}  (pid {pid}, running {text('ps', '-p', str(pid), '-o', 'etime=').strip()})")
     print(f"cpu       {mean:.2f}% of one core over {len(trace)} s, busiest second {max(trace):.1f}%")
     print(f"          {bars(trace)}  {rhythm(trace)}")

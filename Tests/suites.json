@@ -14,6 +14,12 @@
    "proves": "the cost check fails an app that burns a steady 12%, names the function doing it, and passes an idle one"
   },
   {
+   "name": "scripts",
+   "run": "bash Tests/scripts.sh",
+   "set": "core",
+   "proves": "a failed widget build leaves the app whole, a widget shows nothing from an earlier run, a missing widget half is drift, and the live check needs a turn with the screen"
+  },
+  {
    "name": "hands-audio-doctor",
    "run": "s4s run --for 5m --needs screen,apps --why \"Audio Doctor with the real pointer\" -- swift tools/live-check.swift \"Audio Doctor\" \"$(mktemp -d)\"",
    "set": "full",
@@ -65,6 +71,27 @@
    "find": "- closedAt < 0.4",
    "replace": "- closedAt < 0",
    "suite": "unit"
+  },
+  {
+   "name": "a new press on the icon opens at once",
+   "file": "Sources/ClaudeMacKit/OutsideClick.swift",
+   "find": " && presses() == closedBy",
+   "replace": "",
+   "suite": "unit"
+  },
+  {
+   "name": "a panel taller than the screen can be scrolled to its foot",
+   "file": "Sources/ClaudeMacKit/HangingPanel.swift",
+   "find": "foot = screen.visibleFrame.minY + 6",
+   "replace": "foot = -100_000",
+   "suite": "unit"
+  },
+  {
+   "name": "a widget shows nothing from an earlier run",
+   "file": "Widget/WidgetParts.swift",
+   "find": "started($0.processIdentifier) <= at",
+   "replace": "started($0.processIdentifier) <= Date()",
+   "suite": "scripts"
   },
   {
    "name": "a press on the icon is left to the icon",
