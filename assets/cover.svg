@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" width="640" height="180" role="img" aria-label="ClaudeMacKit">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c1712"/>
+      <stop offset="1" stop-color="#241a2b"/>
+    </linearGradient>
+    <linearGradient id="part" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="250" y2="160">
+      <stop offset="0" stop-color="#ffb35c"/>
+      <stop offset="1" stop-color="#e2607a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="180" rx="18" fill="url(#bg)"/>
+
+  <!-- A model kit: the parts of a Mac app still on their frame. -->
+  <g fill="none" stroke="url(#part)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="26" y="24" width="222" height="132" rx="12"/>
+    <path d="M118 24V156M118 92H248M26 104H118"/>
+    <!-- the gates that hold each part -->
+    <path d="M72 24V36M72 92V104M72 104V116M118 58H132M248 58H234M118 124H132M184 92V104M248 124H236" stroke-width="4"/>
+  </g>
+  <g fill="url(#part)">
+    <!-- a panel hanging from its icon -->
+    <circle cx="72" cy="42" r="6"/>
+    <path fill-rule="evenodd" d="M46 54h52a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V60a6 6 0 0 1 6-6zM48 63v4h36v-4zM48 71v4h48v-4zM48 79v4h28v-4z"/>
+    <!-- a switch -->
+    <path fill-rule="evenodd" d="M56 116h32a13 13 0 0 1 0 26H56a13 13 0 0 1 0-26zM88 120.500a8.500 8.500 0 1 0 .01 0z"/>
+    <!-- a window with its sidebar -->
+    <path fill-rule="evenodd" d="M138 38h90a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6h-90a6 6 0 0 1-6-6V44a6 6 0 0 1 6-6zM138 48v28h24V48zM170 50v4h46v-4zM170 60v4h56v-4zM170 70v4h34v-4z"/>
+    <!-- a widget with its bars -->
+    <path fill-rule="evenodd" d="M140 104h38a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8h-38a8 8 0 0 1-8-8v-26a8 8 0 0 1 8-8zM141 128v10h6v-10zM151 120v18h6v-18zM161 124v14h6v-14zM171 113v25h6v-25z"/>
+    <!-- a key -->
+    <path fill-rule="evenodd" d="M204 108h24a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-24a8 8 0 0 1-8-8v-20a8 8 0 0 1 8-8zM208 124v4h16v-4z"/>
+  </g>
+
+  <text x="282" y="86" font-family="SF Pro Rounded, ui-rounded, -apple-system, Helvetica, Arial, sans-serif"
+        font-size="42" font-weight="700" fill="#fff6ec">ClaudeMacKit</text>
+  <text x="284" y="116" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="16" fill="#c9b3a6">
+    The parts my Mac menu bar apps share.</text>
+</svg>

@@ -1,45 +1,90 @@
-# ClaudeMacKit
+<div align="center">
+  <img src="assets/cover.svg" alt="ClaudeMacKit" width="640">
+</div>
 
-The code every Claude-made Mac app shares, kept once: the app menu, Dock presence, the translucent backdrop and the resize edge of a floating window.
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white" alt="Swift 5.9">
+  <img src="https://img.shields.io/badge/Xcode-not%20needed-e2607a" alt="Xcode not needed">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
+</p>
 
-This folder is the one source. Apps do not depend on it. Each app keeps a copy under `Vendor/ClaudeMacKit/` and compiles it as source, so every app repo builds on its own.
+## What is this?
 
-## Working with it
+Seven small Mac apps had seven copies of the same code: the app menu, the Settings window, a panel that closes when you click elsewhere. A fix in one never reached the others. This is that code, kept once.
 
-| You want to | Run |
+No app depends on this repo. Each keeps its own copy of these files and builds alone, from a fresh clone, with only Apple's command line tools. A script brings the copies up to date, and every app's build says so when its copy is behind.
+
+## Architecture
+
+```
+  claude-mac-kit                      an app, for example sys-monitor
+┌───────────────────────┐           ┌─────────────────────────────────────┐
+│ Sources/ClaudeMacKit  │─kit-sync─►│ Vendor/ClaudeMacKit                 │
+│   windows, settings,  │           │   compiled with the app             │
+│   menus, commands     │           │                                     │
+│ Widget/               │─kit-sync─►│ Vendor/ClaudeMacWidget              │
+│   widgets, signing    │           │   builds the widget, signs both     │
+└───────────────────────┘           │                                     │
+  ▲ edit here only                  │ build.sh runs kit-sync --check      │
+                                    │   and says when a copy is behind    │
+                                    └─────────────────────────────────────┘
+```
+
+One source, many copies: an edit made inside an app's `Vendor/` is lost at the next sync.
+
+## Quick start
+
+```bash
+git clone https://github.com/alcatraz627/claude-mac-kit.git
+cd claude-mac-kit
+scripts/test.sh -q                          # build the kit and run its tests
+scripts/kit-sync.sh ~/Code/my-app           # copy the kit into an app
+scripts/kit-sync.sh --check ~/Code/my-app   # is that copy up to date?
+```
+
+Then add a `ClaudeMacKit` target to the app's `Package.swift` with `path: "Vendor/ClaudeMacKit"` and `exclude: ["VENDORED.md"]`, or add the folder to its `swiftc` line.
+
+## By what you came to do
+
+| You want to | Go to |
 |---|---|
-| Change shared code | Edit `Sources/ClaudeMacKit/`, then `scripts/test.sh -q` |
-| Push the change into the apps | `scripts/kit-sync.sh` (uses the roots in `apps.txt`) |
-| See which apps have drifted | `scripts/kit-sync.sh --check` (exit 1 and a `DRIFT <app>` line per stale copy) |
-| Add an app | Add its absolute root to `apps.txt`, run `scripts/kit-sync.sh <root>`, add a local `ClaudeMacKit` target in its `Package.swift` with `path: "Vendor/ClaudeMacKit"` and `exclude: ["VENDORED.md"]` |
-| Give an app a desktop widget | `mkdir -p <root>/Vendor/ClaudeMacWidget`, sync, then write `<root>/Widget/build-widget.sh`; `Widget/build.sh` says what it sets. In the app: `WidgetHost(folder:)`, `start()` at launch, `publish(_:headline:)` |
-| Make the signing certificate, once per Mac | `scripts/signing-cert.sh`. An app's `build.sh` sources `Vendor/ClaudeMacWidget/sign.sh` and calls `app_sign <path to .app>`, so macOS keeps its permissions across builds |
-| Keep one copy of an app running | `SingleInstance.claim(in:)` before anything is built, `whenAsked` once it can show itself |
-| Run a command | `KitCommand.run(_:_:limit:)`; the limit is not optional |
-| Show what an app costs | `AppCost.Sheet.read()?[bundleID]`, measured by sys-monitor |
+| See what is in the kit and how to use a part | [docs/parts.md](docs/parts.md) |
+| Give an app a desktop widget without Xcode | [docs/parts.md](docs/parts.md#widgets) |
+| Stop macOS asking for the same permission after each build | [docs/parts.md](docs/parts.md#signing) |
+| Know why the apps copy the kit and do not depend on it | [docs/decisions.md](docs/decisions.md) |
+| Change the kit | [AGENTS.md](AGENTS.md) |
+| Know what changed | [CHANGELOG.md](CHANGELOG.md) |
 
-Never edit `Vendor/ClaudeMacKit/` inside an app. Its `VENDORED.md` names the kit commit the copy came from. Each app's `build.sh` runs the check when the kit sits at `../claude-mac-kit` and prints a one-line warning on drift.
+## The apps
 
-## Decision: one source, vendored copies (2026-12-11)
+| App | What it does |
+|---|---|
+| [sys-monitor](https://github.com/alcatraz627/sys-monitor) | An all-day look at the Mac that adds almost nothing to its load |
+| [Audio Doctor](https://github.com/alcatraz627/audio-doctor) | Keeps sound on the devices you prefer |
+| [NTFSUtil](https://github.com/alcatraz627/ntfsutil) | Mounts NTFS drives for writing, when it is safe |
+| [Xenon Doctor](https://github.com/alcatraz627/xenon-doctor) | Gets two gamepads working with Steam |
+| [Switchboard](https://github.com/alcatraz627/switchboard-mac) | A panel for the Mac's switches and its agents |
+| [i-dream](https://github.com/alcatraz627/i-dream) | Shows what Claude's dreaming found |
+| [Dictation](https://github.com/alcatraz627/local-models) | Hold a key, talk, and the words are typed |
 
-**Chosen.** The kit stays the one source. A sync script copies its sources into each app, and a check names any copy that differs.
+## How work happens here
 
-**Alternatives considered.**
-- Plain copies with no kit: every app owns its own AppMenu and VisualEffect. This is how the code drifted before the kit existed.
-- Apps depending on a GitHub-hosted kit: one source and a real dependency, but it adds a remote, versioning and a network step to every build.
+A part comes here once two apps need it, and leaves its old copies behind. It has a test when a mistake would be silent, and at least one app uses it before it counts as done. What is still to build is a list kept with the guide the apps follow, on the Mac they are made on.
 
-**Why.** Same machine and same agents, and every repo must build alone after a fresh clone and be forkable. A path dependency on `../claude-mac-kit` broke both. Vendored source needs no remote and no sibling folder.
+## Repo structure
 
-**Known cost.** Someone must run `scripts/kit-sync.sh` after a kit change. The `--check` run in each app's `build.sh` is what catches a forgotten sync.
+```
+Sources/ClaudeMacKit/   the parts, compiled into each app
+Widget/                 build.sh, sign.sh and what widgets are drawn with
+Tests/                  swift-testing, run by scripts/test.sh
+scripts/                sync, tests, the signing certificate, the SDK picker
+tools/                  small programs for working on Mac apps
+docs/                   parts and decisions
+apps.txt                the apps a bare kit-sync.sh updates
+VERSION                 the one place the version is written
+```
 
-**Revisit if the sync step hurts.**
+## License
 
-## Decision: a repo of its own (2026-12-23)
-
-**Chosen.** The kit has its own public repo, for backup, history and anyone who wants to read or fork it. Apps still copy it, so nothing builds from GitHub.
-
-**Alternatives considered.**
-- Inside `its-my-claude`: that repo is a person's Claude setup, and this is Swift source for seven apps with its own tests and versions.
-- One repo for all shared code: Mac parts, terminal parts and web parts share no language, build or readers, so a change to one would drag the others' history and checks along.
-
-**Revisit when** a second app-code library appears that Mac apps use together with this one. It then goes here, as another folder beside `Sources/` and `Widget/`.
+MIT.
