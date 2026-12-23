@@ -8,6 +8,26 @@ Newest first. The version is in `VERSION`.
 - `tools/perf-check.py`: what a running app costs, whether that is usual for it, and which of its functions
   is doing it.
 - The past day's cost on About can sit in an app's own card (`CostDay(cost:card:)`).
+- `Tests/scripts.sh`: checks for the widget build, what a widget may show, the sync and the live check's turn.
+
+### Changed
+- `WidgetHost.placed` does not answer when macOS cannot say which widgets are placed. It used to say none.
+- `kit-sync.sh` makes `Vendor/ClaudeMacWidget` for an app whose scripts use it, and `--check` calls a missing one drift.
+
+### Fixed
+- A panel taller than the screen scrolls, so its last rows and buttons can be reached.
+- A click on the icon right after a click elsewhere opens the panel at once.
+- Opening an app twice in quick succession shows its window, even while the first copy is still starting.
+- A banner stops what moves in a layer's mask too, when its window is covered or with Reduce Motion on.
+- What an app costs is read away from the main thread, and an app opened before sys-monitor shows it later.
+- A widget shows nothing from an earlier run of its app.
+- A widget started in the same second as an update is no longer ended as an old one. The search for old ones
+  is off the main thread.
+- A widget that fails to build leaves the app as it was.
+- `KitCommand` hands over all its input to a command that has closed its output.
+- An impossible figure in the cost file, or an extreme distance in a rehearsal, no longer crashes the app.
+- `live-check.swift` needs a turn that has the screen, and presses a place in the menu bar that it has found empty.
+- `perf-check.py` gives each reading the weight of the time it covers.
 
 ## 0.7.0 (2026-12-23)
 

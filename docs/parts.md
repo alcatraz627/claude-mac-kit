@@ -9,7 +9,7 @@ Every part, what it gives an app and the call that starts it. The comments in ea
 | `AppMenu` | The app menu: About, Settings ⌘, , Hide ⌘H, Quit ⌘Q, the Edit keys, Close ⌘W, Minimize ⌘M | `AppMenu.install(appName:settings:)` at launch |
 | `DockPresence` | A place in the Dock and ⌘Tab while a window is open, when the person wants it. Off by default | `windowOpened()`, `windowClosed()`, `decorate(_:)` |
 | `SingleInstance` | A second launch shows the first copy and leaves. The lock is named for the bundle id, so a dev copy runs beside the real app | `claim(in:)` before anything is built, `whenAsked { show }` after |
-| `HangingPanel` | The panel under the menu bar icon. It takes the keyboard without bringing the app forward, its top edge stays put, arrows reach it before its controls, and the first press counts | `HangingPanel()`, `contentViewController`, `hang(below: button)`; `.hangingSurface()` on its content |
+| `HangingPanel` | The panel under the menu bar icon. It takes the keyboard without bringing the app forward, its top edge stays put, arrows reach it before its controls, the first press counts, and content taller than the screen scrolls | `HangingPanel()`, `contentViewController`, `hang(below: button)`; `.hangingSurface()` on its content |
 | `OutsideClick` | A panel that closes on a click elsewhere, and leaves a click on its own icon to the icon | `start()` on opening, `stop()` on closing, `justClosed` before opening |
 | `ResizeEdge` | The edge of a floating window with no title bar: 14 points wide, 26 at the corners, with a glow. A panel under the menu bar gets it at its foot alone | `ResizeEdge(contentView)`, `ResizeEdge(contentView, parts: .bottom)` |
 | `VisualEffect` | The translucent backdrop | `.background(VisualEffect(material: .popover))` |
@@ -42,7 +42,7 @@ s4s ask --for 5m --needs screen,apps --why "live round"
 swift tools/live-check.swift "Audio Doctor" /tmp/live    # hover, open, close, hidden; exit 0 when all pass
 ```
 
-It asks `s4s holds` before each press, types nothing and changes no setting.
+It asks s4s for a turn that has the screen before each press, types nothing and changes no setting.
 
 ## Finding out why an app is slow or hot
 
@@ -63,7 +63,7 @@ variables an app's `Widget/build-widget.sh` sets.
 | `WidgetHost` | The app's side: writes what the widget shows, asks for a redraw within a budget, hears its buttons, ends a widget left from before an update | `WidgetHost(folder:)`, `start()`, `publish(_:headline:)`, `on(_:)` |
 | `Widget/WidgetParts.swift` | What a widget reads and is drawn with | `WidgetFiles.state(_:)`, `WidgetHead`, `WidgetRow`, `WidgetFoot`, `WidgetButton` |
 
-Make `Vendor/ClaudeMacWidget` once in the app; from then on the sync fills it.
+The sync fills `Vendor/ClaudeMacWidget` in an app that has the folder, or whose build scripts name it.
 
 ## Signing
 

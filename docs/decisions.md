@@ -26,3 +26,29 @@ What goes where: code an app ships or a Mac developer runs is here. How the apps
 behave is guidance for agents and stays in `~/.claude/features/mac-apps/`. The guide names this
 folder's path and there is no link between the two. The one Mac program inside `~/.claude`, the light of
 `s4s`, keeps a copy of the kit like every other app.
+
+## Any program on this Mac can sign as our apps (2026-12-23)
+
+`scripts/signing-cert.sh` puts the signing key in the login keychain open to every program that runs as the
+owner. The owner was told and accepted it.
+
+| Considered | Why not |
+|---|---|
+| Open to `codesign` alone | macOS stops each build with a keychain window, and an agent cannot answer it |
+| Signing ad hoc | macOS forgets an app's permissions at each update, which is what the certificate is for |
+
+The cost: a program already running as the owner could replace an app with its own and keep that app's
+permissions, such as the microphone. The certificate means nothing on another Mac.
+
+## A widget's button is a word anyone can say (2026-12-23)
+
+A button sends one word to its app, and macOS does not tell the app who sent it.
+
+| Considered | Why not |
+|---|---|
+| A secret beside the widget's state file | Any program running as the owner can read that file, and those are the ones to keep out |
+| A connection that checks the sender's signature (XPC) | A sandboxed widget may reach only a service registered with launchd, so each app needs a helper and a login item. The certificate above can be used by the same programs |
+
+What is sent this way must be something any program could do without asking macOS: `WidgetHost.on` says so.
+Audio Doctor's buttons change the sound device and the healing switch, and any program can already do
+both through CoreAudio and the app's settings. Look at this again before a button does more than that.

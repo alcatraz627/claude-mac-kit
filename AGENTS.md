@@ -12,6 +12,7 @@ all of them at their next sync.
 | `Sources/ClaudeMacKit/` | The parts. Reference: `docs/parts.md` |
 | `Widget/` | `build.sh` and `sign.sh` (sourced by an app's scripts), `WidgetParts.swift` |
 | `Tests/ClaudeMacKitTests/` | One file a subject |
+| `Tests/*.sh` | The scripts and tools: `perf-check.sh`, and `scripts.sh` for the rest |
 | `scripts/` | `kit-sync.sh`, `test.sh`, `signing-cert.sh`, `sdk.sh` |
 | `tools/window-id.swift` | Lists an app's windows with their ids, for `screencapture -l` |
 | `tools/live-check.swift` | The round with the real pointer: hover, open, close |
