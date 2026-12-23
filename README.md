@@ -14,6 +14,8 @@ This folder is the one source. Apps do not depend on it. Each app keeps a copy u
 | Add an app | Add its absolute root to `apps.txt`, run `scripts/kit-sync.sh <root>`, add a local `ClaudeMacKit` target in its `Package.swift` with `path: "Vendor/ClaudeMacKit"` and `exclude: ["VENDORED.md"]` |
 | Give an app a desktop widget | `mkdir -p <root>/Vendor/ClaudeMacWidget`, sync, then write `<root>/Widget/build-widget.sh`; `Widget/build.sh` says what it sets. In the app: `WidgetHost(folder:)`, `start()` at launch, `publish(_:headline:)` |
 | Make the signing certificate, once per Mac | `scripts/signing-cert.sh`. An app's `build.sh` sources `Vendor/ClaudeMacWidget/sign.sh` and calls `app_sign <path to .app>`, so macOS keeps its permissions across builds |
+| Keep one copy of an app running | `SingleInstance.claim(in:)` before anything is built, `whenAsked` once it can show itself |
+| Run a command | `KitCommand.run(_:_:limit:)`; the limit is not optional |
 | Show what an app costs | `AppCost.Sheet.read()?[bundleID]`, measured by sys-monitor |
 
 Never edit `Vendor/ClaudeMacKit/` inside an app. Its `VENDORED.md` names the kit commit the copy came from. Each app's `build.sh` runs the check when the kit sits at `../claude-mac-kit` and prints a one-line warning on drift.
