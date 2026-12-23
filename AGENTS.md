@@ -14,6 +14,8 @@ all of them at their next sync.
 | `Tests/ClaudeMacKitTests/` | One file a subject |
 | `scripts/` | `kit-sync.sh`, `test.sh`, `signing-cert.sh`, `sdk.sh` |
 | `tools/window-id.swift` | Lists an app's windows with their ids, for `screencapture -l` |
+| `tools/live-check.swift` | The round with the real pointer: hover, open, close |
+| `tools/perf-check.py` | What a running app costs, whether that is usual for it, and which function is doing it |
 | `docs/` | `parts.md`, `decisions.md` |
 
 ## Build, sync, test
@@ -24,6 +26,7 @@ python3 ~/.claude/scripts/suites/suites.py changed   # core, and what your files
 scripts/kit-sync.sh APP_ROOT          # copy into one app; no argument means every app in apps.txt
 scripts/kit-sync.sh --check           # DRIFT lines and exit 1 for copies that are behind
 swift tools/window-id.swift Finder    # window ids, sizes and titles
+python3 tools/perf-check.py "Audio Doctor"   # 30 s with nothing open; exit 1 over 0.5% of a core
 ```
 
 ## Before calling a change done

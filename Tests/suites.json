@@ -8,6 +8,12 @@
    "proves": "each part does what the apps expect of it: panels, the resize edge, search, sizes, commands, one copy, costs"
   },
   {
+   "name": "perf-check",
+   "run": "bash Tests/perf-check.sh",
+   "set": "core",
+   "proves": "the cost check fails an app that burns a steady 12%, names the function doing it, and passes an idle one"
+  },
+  {
    "name": "hands-audio-doctor",
    "run": "s4s run --for 5m --needs screen,apps --why \"Audio Doctor with the real pointer\" -- swift tools/live-check.swift \"Audio Doctor\" \"$(mktemp -d)\"",
    "set": "full",
@@ -25,6 +31,13 @@
   }
  ],
  "breaks": [
+  {
+   "name": "a hot app is told which function is hot",
+   "file": "tools/perf-check.py",
+   "find": "key = owner or",
+   "replace": "key =",
+   "suite": "perf-check"
+  },
   {
    "name": "a panel that grows keeps its top under the menu bar",
    "file": "Sources/ClaudeMacKit/HangingPanel.swift",

@@ -2,6 +2,12 @@
 
 Newest first. The version is in `VERSION`.
 
+## Unreleased
+
+### Added
+- `tools/perf-check.py`: what a running app costs, whether that is usual for it, and which of its functions
+  is doing it.
+
 ## 0.7.0 (2026-12-23)
 
 ### Added

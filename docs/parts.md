@@ -44,6 +44,15 @@ swift tools/live-check.swift "Audio Doctor" /tmp/live    # hover, open, close, h
 
 It asks `s4s holds` before each press, types nothing and changes no setting.
 
+## Finding out why an app is slow or hot
+
+```bash
+python3 tools/perf-check.py "Audio Doctor"             # 30 s with nothing open: exit 1 over 0.5% of a core
+python3 tools/perf-check.py "Audio Doctor" --limit 2   # its window open
+```
+
+It only reads. What each reading points to: `~/.claude/features/mac-apps/perf.md`.
+
 ## Widgets
 
 `Widget/build.sh` builds a WidgetKit extension with the command line tools. The top of the file lists the
