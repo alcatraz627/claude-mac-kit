@@ -211,7 +211,7 @@ extension SettingsKit {
         nonisolated(unsafe) static var source: @Sendable () -> AppCost? = { read() }
         /// The last answer. Used on the main thread only.
         nonisolated(unsafe) static var known: AppCost?
-        public static func read() -> AppCost? { Bundle.main.bundleIdentifier.flatMap { AppCost.Sheet.read()?[$0] } }
+        public nonisolated static func read() -> AppCost? { Bundle.main.bundleIdentifier.flatMap { AppCost.Sheet.read()?[$0] } }
 
         public var body: some View {
             WithCost { cost in
