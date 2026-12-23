@@ -31,7 +31,18 @@ Every part, what it gives an app and the call that starts it. The comments in ea
 | Part | Gives the app | Start with |
 |---|---|---|
 | `KitCommand` | One command, run to its end or to a limit. It stops one that ignores being asked, and does not wait for a helper left behind | `KitCommand.run("/bin/ps", ["-ax"], limit: 5)` |
+| `KitMotion`, `KitPressStyle` | How things move: `fast`, `slow`, `move`, `breathe`, all still with Reduce Motion on | `typealias Motion = KitMotion`, and an extension for what only this app has |
+| `KitRehearsal` | The real window used by keys, clicks and drags where nobody sees it, with pictures | `KitRehearsal.stage(view, size)`, then `KitRehearsal(into:window:).run(steps)` behind a `--rehearse` flag |
 | `AppCost` | What an app costs in processor and memory, as sys-monitor measured it. Absent without sys-monitor | `AppCost.Sheet.read()?[bundleID]` |
+
+## Checking an app on the real screen
+
+```bash
+s4s ask --for 5m --needs screen,apps --why "live round"
+swift tools/live-check.swift "Audio Doctor" /tmp/live    # hover, open, close, hidden; exit 0 when all pass
+```
+
+It asks `s4s holds` before each press, types nothing and changes no setting.
 
 ## Widgets
 

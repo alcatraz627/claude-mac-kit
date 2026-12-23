@@ -2,6 +2,20 @@
 
 Newest first. The version is in `VERSION`.
 
+## 0.7.0 (2026-12-23)
+
+### Added
+- `KitMotion`: the two speeds, the curve and the spring, in place of four copies. `--slow 8` and `--still`
+  work in every app that uses it.
+- `KitRehearsal`: uses an app's real window by keys and clicks, out of sight.
+- `tools/live-check.swift`: the round with the real pointer on the real screen.
+- `ResizeEdge` hears a double click, and can be given a pointer by a rehearsal.
+- Settings: ⌘K also searches, ⌘[ and ⌘] turn the page, and the search can land on parts of About.
+
+### Changed
+- Settings no longer moves at all with Reduce Motion on.
+- An update link opens only on GitHub.
+
 ## 0.6.0 (2026-12-23)
 
 ### Added
