@@ -4,6 +4,8 @@ Newest first. The version is in `VERSION`.
 
 ## Unreleased
 
+- Settings: with large text the page names stay whole. Their pictures give way first.
+
 ### Added
 - `tools/perf-check.py`: what a running app costs, whether that is usual for it, and which of its functions
   is doing it.
