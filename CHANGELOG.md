@@ -2,6 +2,12 @@
 
 Newest first. The version is in `VERSION`.
 
+## 0.5.0 (2026-12-23)
+
+### Added
+- `HangingPanel`: the panel under a menu bar icon, one in place of five copies. It keeps what each had
+  fixed: it still answers after ⌘H, shows over full screen, and takes the first press.
+
 ## 0.4.0 (2026-12-23)
 
 ### Added

@@ -23,5 +23,6 @@ The folder on the Mac is the original and GitHub is its backup.
 | One repo for all shared code | Mac, terminal and web parts share no language, build or readers. A change to one would run the others' checks and fill their history |
 
 What goes where: code an app ships or a Mac developer runs is here. How the apps should look and
-behave is guidance for agents and stays in `~/.claude/features/mac-apps/`. Neither links to the
-other, because nothing in `~/.claude` runs this code; the guide names the path.
+behave is guidance for agents and stays in `~/.claude/features/mac-apps/`. The guide names this
+folder's path and there is no link between the two. The one Mac program inside `~/.claude`, the light of
+`s4s`, keeps a copy of the kit like every other app.
