@@ -17,6 +17,7 @@ private func cost(_ hours: [AppCost.Hour]) -> AppCost { AppCost(id: "a", name: "
 
 @Test func percentsReadWell() {
     #expect([0, 0.00001, 0.0004, 0.003, 0.118, 1.5].map(AppCost.percent) == ["0.0%", "<0.01%", "0.04%", "0.3%", "12%", "150%"])
+    #expect(AppCost.percent(1e20).hasSuffix("%"), "a figure no Mac can reach is drawn, not a crash")
 }
 
 @Test func anOldCostIsNotHandedOutAsNew() throws {

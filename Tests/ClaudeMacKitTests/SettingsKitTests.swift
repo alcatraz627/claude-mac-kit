@@ -68,6 +68,18 @@ private let settings: [SettingsKit.Setting] = [
     #expect(SettingsKit.Size.allCases.allSatisfy { ($0.text() - 1).magnitude >= ($0.space() - 1).magnitude })
 }
 
+@Test @MainActor func aBannerThatHoldsStillStopsWhatMovesInAMaskToo() {
+    let v = SettingsKit.BannerView(), row = CALayer(), light = CALayer()
+    v.stage.addSublayer(row)
+    row.mask = light
+    v.frame = NSRect(x: 0, y: 0, width: 200, height: 60)
+    let a = CABasicAnimation(keyPath: "position.x")
+    a.repeatCount = .infinity
+    for l in [row, light] { l.add(a, forKey: "pass") }
+    v.refresh(restart: true)                               // in no window, so nothing may move
+    #expect(row.animationKeys() == nil && light.animationKeys() == nil)
+}
+
 /// The box as a person uses it, in a window nobody sees.
 @Suite(.serialized) @MainActor struct SearchBoxTests {
     final class Place { var id = "look" }
@@ -114,5 +126,29 @@ private let settings: [SettingsKit.Setting] = [
         #expect(!s.isOn)
         #expect(await soon { field.stringValue.isEmpty })
         #expect(place.id == "alerts")                      // the page found stays when the search ends
+    }
+
+    /// The disk can be slow, and a window waiting for it does not answer.
+    @Test func theCostIsNeverReadWhereTheWindowWaitsForIt() async {
+        final class Reads: @unchecked Sendable {
+            private let lock = NSLock()
+            private var all: [Bool] = []
+            func add(_ main: Bool) { lock.withLock { all.append(main) } }
+            var onMain: [Bool] { lock.withLock { all } }
+        }
+        let reads = Reads(), usual = SettingsKit.CostChip.source
+        defer { SettingsKit.CostChip.source = usual }
+        SettingsKit.CostChip.source = {
+            reads.add(pthread_main_np() != 0)
+            return AppCost(id: "a", name: "A", cpu: 0, mem: 7, hours: [])
+        }
+        let facts = SettingsKit.Facts(name: "Test", line: "", version: "1", repo: URL(string: "https://example.com")!, places: [])
+        let about = SettingsKit.About(facts, notes: [], icon: { Color.clear }, back: { Color.clear }, checker: { Color.clear })
+        let w = window(VStack { SettingsKit.CostChip {}; about })
+        defer { w.close() }
+        #expect(await soon { reads.onMain.count >= 2 })
+        #expect(!reads.onMain.contains(true))
+        for _ in 0..<10 { _ = SettingsKit.CostChip {} }
+        #expect(reads.onMain.count == 2, "drawing the bar again reads nothing")
     }
 }
