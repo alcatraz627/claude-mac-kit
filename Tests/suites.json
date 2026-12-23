@@ -1,0 +1,106 @@
+{
+ "suites": [
+  {
+   "name": "unit",
+   "run": "scripts/test.sh",
+   "set": "core",
+   "count": "with (\\d+) tests?",
+   "proves": "each part does what the apps expect of it: panels, the resize edge, search, sizes, commands, one copy, costs"
+  },
+  {
+   "name": "hands-audio-doctor",
+   "run": "s4s run --for 5m --needs screen,apps --why \"Audio Doctor with the real pointer\" -- swift tools/live-check.swift \"Audio Doctor\" \"$(mktemp -d)\"",
+   "set": "full",
+   "alone": true,
+   "timeout": 7200,
+   "proves": "an installed app on this kit opens, closes and reopens its panel by the real icon"
+  },
+  {
+   "name": "hands-ntfsutil",
+   "run": "s4s run --for 5m --needs screen,apps --why \"NTFSUtil with the real pointer\" -- swift tools/live-check.swift \"NTFSUtil\" \"$(mktemp -d)\"",
+   "set": "full",
+   "alone": true,
+   "timeout": 7200,
+   "proves": "the same in an app with one window"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a panel that grows keeps its top under the menu bar",
+   "file": "Sources/ClaudeMacKit/HangingPanel.swift",
+   "find": "if keepsTopEdge, frame.height > 0,",
+   "replace": "if keepsTopEdge, frame.height < 0,",
+   "suite": "unit"
+  },
+  {
+   "name": "arrows reach the panel before its controls",
+   "file": "Sources/ClaudeMacKit/HangingPanel.swift",
+   "find": "onKey?(e) == true { return }",
+   "replace": "onKey?(e) == nil { return }",
+   "suite": "unit"
+  },
+  {
+   "name": "the icon still answers after the app was hidden",
+   "file": "Sources/ClaudeMacKit/HangingPanel.swift",
+   "find": "canHide = false",
+   "replace": "canHide = true",
+   "suite": "unit"
+  },
+  {
+   "name": "one press on the icon never closes and opens again",
+   "file": "Sources/ClaudeMacKit/OutsideClick.swift",
+   "find": "- closedAt < 0.4",
+   "replace": "- closedAt < 0",
+   "suite": "unit"
+  },
+  {
+   "name": "a press on the icon is left to the icon",
+   "file": "Sources/ClaudeMacKit/OutsideClick.swift",
+   "find": "if left, onIcon { return }",
+   "replace": "if !left, onIcon { return }",
+   "suite": "unit"
+  },
+  {
+   "name": "a command that hangs is stopped at its limit",
+   "file": "Sources/ClaudeMacKit/KitCommand.swift",
+   "find": "let deadline = now() + limit",
+   "replace": "let deadline = now() + limit * 20",
+   "suite": "unit"
+  },
+  {
+   "name": "a second copy is turned away",
+   "file": "Sources/ClaudeMacKit/SingleInstance.swift",
+   "find": "LOCK_EX | LOCK_NB",
+   "replace": "LOCK_SH | LOCK_NB",
+   "suite": "unit"
+  },
+  {
+   "name": "an old cost is never handed out as new",
+   "file": "Sources/ClaudeMacKit/AppCost.swift",
+   "find": "< freshFor else",
+   "replace": "< freshFor * 1000 else",
+   "suite": "unit"
+  },
+  {
+   "name": "the resize edge is wide enough to catch",
+   "file": "Sources/ClaudeMacKit/ResizeEdge.swift",
+   "find": "outside: CGFloat = 10,",
+   "replace": "outside: CGFloat = 3,",
+   "suite": "unit"
+  },
+  {
+   "name": "the side that is not dragged stays put",
+   "file": "Sources/ClaudeMacKit/ResizeEdge.swift",
+   "find": "part.contains(.bottom) ? f.maxY - s.height : f.minY",
+   "replace": "f.minY",
+   "suite": "unit"
+  },
+  {
+   "name": "the search walks round its matches",
+   "file": "Sources/ClaudeMacKit/SettingsSearch.swift",
+   "find": "(at + by + matches.count) % matches.count",
+   "replace": "min(at + by, matches.count - 1)",
+   "suite": "unit"
+  }
+ ]
+}

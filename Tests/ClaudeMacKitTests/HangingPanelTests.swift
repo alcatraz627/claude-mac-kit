@@ -38,4 +38,26 @@ struct HangingPanelTests {
         p.onCommandKey = { $0 == "x" }
         #expect(p.performKeyEquivalent(with: key(7, .command)))
     }
+
+    /// The press on the icon is the hard one: wherever macOS reports it, one click must not close and open again.
+    @Test func onePressOnTheIconNeverClosesAndOpensAgain() {
+        let item = NSStatusBar.system.statusItem(withLength: 0)
+        defer { NSStatusBar.system.removeStatusItem(item) }
+        var closed = 0
+        let outside = OutsideClick(icon: item) { closed += 1 }
+        outside.pressed(left: true, onIcon: true)
+        #expect(closed == 0 && !outside.justClosed)
+        // The icon drawn on a second display is not where the app thinks its icon is.
+        outside.pressed(left: true, onIcon: false)
+        #expect(closed == 1 && outside.justClosed)
+        // A right click is for the menu, which opens whatever was closed.
+        outside.pressed(left: false, onIcon: false)
+        #expect(closed == 2 && !outside.justClosed)
+    }
+
+    @Test func theFirstPressOnAPanelThatLostTheKeyboardTakesItBack() {
+        let p = HangingPanel(), card = HangingPanel(interactive: false)
+        #expect(p.canBecomeKey && !card.canBecomeKey && !p.canBecomeMain && card.ignoresMouseEvents)
+        #expect(!p.canHide && !p.hidesOnDeactivate, "the icon still answers after the app was hidden")
+    }
 }
