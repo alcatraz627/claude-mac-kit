@@ -11,7 +11,7 @@ Every part, what it gives an app and the call that starts it. The comments in ea
 | `SingleInstance` | A second launch shows the first copy and leaves. The lock is named for the bundle id, so a dev copy runs beside the real app | `claim(in:)` before anything is built, `whenAsked { show }` after |
 | `HangingPanel` | The panel under the menu bar icon. It takes the keyboard without bringing the app forward, its top edge stays put, arrows reach it before its controls, and the first press counts | `HangingPanel()`, `contentViewController`, `hang(below: button)`; `.hangingSurface()` on its content |
 | `OutsideClick` | A panel that closes on a click elsewhere, and leaves a click on its own icon to the icon | `start()` on opening, `stop()` on closing, `justClosed` before opening |
-| `ResizeEdge` | The edge of a floating window with no title bar: 14 points wide, 26 at the corners, with a glow | `ResizeEdge(contentView)` |
+| `ResizeEdge` | The edge of a floating window with no title bar: 14 points wide, 26 at the corners, with a glow. A panel under the menu bar gets it at its foot alone | `ResizeEdge(contentView)`, `ResizeEdge(contentView, parts: .bottom)` |
 | `VisualEffect` | The translucent backdrop | `.background(VisualEffect(material: .popover))` |
 
 ## Settings
@@ -21,7 +21,8 @@ Every part, what it gives an app and the call that starts it. The comments in ea
 | `SettingsKit.TopBar` | One window: banner, tabs, and Settings pages along the top | `TopBar(facts, state:tabs:settings:place:…)` |
 | `SettingsKit.Shell` | A Settings window of its own, with pages down the side | `Shell(facts, pages:chosen:look:size:…)` |
 | `SettingsKit.About` | The About page: what changed, an update check, where files are, what the app costs | `About(facts, icon:…)` |
-| `SettingsKit.Foot` | Appearance and size | `Foot(look:size:)` |
+| `SettingsKit.Search` | A search box over every page's settings. The match is lit and scrolled to | `Search(settings, pages:)`, passed to `Shell` or `TopBar`; `.setting("id")` on each row |
+| `SettingsKit.Foot` | Appearance and five sizes | `Foot(look:size:)`; `Size.text(drawnAt:)`, `icon`, `display`, `space` |
 | `SettingsKit.BannerView` | The base for an app's own moving banner. It stops when its window is covered or closed | subclass it |
 | `SettingsKit.FirstFocus` | A window that opens with no ring round its first button | put it first in the view |
 

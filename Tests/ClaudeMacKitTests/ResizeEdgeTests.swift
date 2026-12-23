@@ -55,3 +55,39 @@ import Testing
         #expect(ResizeEdge.contentFrame(for: ResizeEdge.windowFrame(for: start)) == start)
     }
 }
+
+/// A panel under the menu bar is caught by its foot alone.
+@Suite @MainActor struct HangingEdgeTests {
+    @Test func onlyTheSidesNamedAreCaughtAndGetAMargin() {
+        let size = NSSize(width: 360, height: 610)
+        func at(_ x: CGFloat, _ y: CGFloat) -> ResizeEdge.Part { ResizeEdge.part(at: NSPoint(x: x, y: y), in: size, parts: .bottom, reach: 20) }
+        #expect(at(180, 1) == .bottom && at(180, 29) == .bottom && at(2, 2) == .bottom)
+        #expect(at(180, 31).isEmpty && at(1, 300).isEmpty && at(180, 609).isEmpty)
+        let card = NSRect(x: 50, y: 100, width: 360, height: 600)
+        #expect(ResizeEdge.windowFrame(for: card, .bottom) == NSRect(x: 50, y: 90, width: 360, height: 610))
+        #expect(ResizeEdge.contentFrame(for: ResizeEdge.windowFrame(for: card, .bottom), .bottom) == card)
+    }
+
+    @Test func itsTopStaysAndItStopsAtBothEnds() {
+        let edge = ResizeEdge(NSView(), parts: .bottom)
+        let w = NSWindow(contentRect: NSRect(x: -5000, y: -5000, width: 360, height: 610), styleMask: [.borderless], backing: .buffered, defer: false)
+        w.contentView = edge
+        edge.minimum = NSSize(width: 360, height: 400); edge.maximum = NSSize(width: 360, height: 800)
+        let start = w.frame
+        for (by, height) in [(CGFloat(-900), CGFloat(810)), (900, 410)] {
+            edge.drag(.bottom, from: start, by: NSPoint(x: 40, y: by))
+            #expect(w.frame.height == height && w.frame.maxY == start.maxY && w.frame.width == 360)
+        }
+    }
+
+    @Test func theSoftGlowLeavesTheShadowAlone() {
+        let edge = ResizeEdge(NSView(), parts: .bottom)
+        let w = NSWindow(contentRect: NSRect(x: -5000, y: -5000, width: 360, height: 610), styleMask: [.borderless], backing: .buffered, defer: false)
+        w.contentView = edge
+        w.hasShadow = true
+        edge.light([], over: true)
+        #expect(w.hasShadow)
+        edge.light(.bottom)
+        #expect(!w.hasShadow)
+    }
+}

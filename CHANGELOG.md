@@ -2,6 +2,17 @@
 
 Newest first. The version is in `VERSION`.
 
+## 0.6.0 (2026-12-23)
+
+### Added
+- Search in Settings, in the sidebar and along the top: ⌘F, arrows, Return, Esc. The setting found is lit.
+- Five text sizes in place of three, with ⌘+, ⌘− and ⌘0. Text grows most and spacing least.
+- `ResizeEdge` can catch chosen sides only, for a panel dragged by its foot.
+
+### Changed
+- `SettingsKit.Size.allCases` starts with `smallest`. An app that stores a size by its place in the list
+  must shift it by one.
+
 ## 0.5.0 (2026-12-23)
 
 ### Added
