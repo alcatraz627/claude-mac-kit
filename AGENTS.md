@@ -20,6 +20,7 @@ all of them at their next sync.
 
 ```bash
 scripts/test.sh -q                    # a bare `swift test` fails under the command line tools
+python3 ~/.claude/scripts/suites/suites.py changed   # core, and what your files call for; `breaks` tests the tests (Tests/suites.json)
 scripts/kit-sync.sh APP_ROOT          # copy into one app; no argument means every app in apps.txt
 scripts/kit-sync.sh --check           # DRIFT lines and exit 1 for copies that are behind
 swift tools/window-id.swift Finder    # window ids, sizes and titles

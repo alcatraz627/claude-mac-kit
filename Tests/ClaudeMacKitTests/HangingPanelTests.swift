@@ -25,7 +25,14 @@ struct HangingPanelTests {
     }
 
     @Test func anArrowReachesThePanelBeforeItsControls() {
-        let p = HangingPanel()
+        final class Control: NSView {
+            var heard: [UInt16] = []
+            override var acceptsFirstResponder: Bool { true }
+            override func keyDown(with e: NSEvent) { heard.append(e.keyCode) }
+        }
+        let p = HangingPanel(), control = Control()
+        p.contentView = control
+        p.makeFirstResponder(control)
         var heard: [UInt16] = []
         p.onKey = { heard.append($0.keyCode); return true }
         func key(_ code: UInt16, _ flags: NSEvent.ModifierFlags) -> NSEvent {
@@ -35,6 +42,10 @@ struct HangingPanelTests {
         p.sendEvent(key(125, []))
         p.sendEvent(key(8, .command))
         #expect(heard == [125])
+        #expect(!control.heard.contains(125), "a key the panel used goes no further")
+        p.onKey = { _ in false }
+        p.sendEvent(key(126, []))
+        #expect(control.heard.contains(126), "one it did not use reaches the control")
         p.onCommandKey = { $0 == "x" }
         #expect(p.performKeyEquivalent(with: key(7, .command)))
     }
