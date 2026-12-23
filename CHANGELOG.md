@@ -7,6 +7,7 @@ Newest first. The version is in `VERSION`.
 ### Added
 - `tools/perf-check.py`: what a running app costs, whether that is usual for it, and which of its functions
   is doing it.
+- The past day's cost on About can sit in an app's own card (`CostDay(cost:card:)`).
 
 ## 0.7.0 (2026-12-23)
 
