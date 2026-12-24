@@ -18,6 +18,7 @@ Newest first. The version is in `VERSION`.
 
 ### Fixed
 - A panel taller than the screen scrolls, so its last rows and buttons can be reached.
+- A panel stays open while a question asked from it waits for its answer.
 - A click on the icon right after a click elsewhere opens the panel at once.
 - Opening an app twice in quick succession shows its window, even while the first copy is still starting.
 - A banner stops what moves in a layer's mask too, when its window is covered or with Reduce Motion on.

@@ -78,6 +78,34 @@ struct HangingPanelTests {
         #expect(!outside.justClosed, "a second press is not the one that closed the panel")
     }
 
+    @Test func aQuestionAskedFromThePanelKeepsItOpen() {
+        let item = NSStatusBar.system.statusItem(withLength: 0)
+        defer { NSStatusBar.system.removeStatusItem(item) }
+        var closed = 0
+        let outside = OutsideClick(icon: item) { closed += 1 }
+        let far = NSRect(x: -4000, y: -4000, width: 200, height: 100)
+        func window(_ style: NSWindow.StyleMask) -> NSWindow {
+            let w = NSWindow(contentRect: far, styleMask: style, backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false
+            return w
+        }
+        /// Asks on a window, presses elsewhere, answers, and says how many times the panel closed.
+        func pressWhileAsking(on parent: NSWindow) -> Int {
+            let before = closed, sheet = window(.titled)
+            parent.orderFront(nil)
+            parent.beginSheet(sheet)
+            #expect(parent.attachedSheet === sheet)
+            outside.pressed(left: true, onIcon: false)
+            parent.endSheet(sheet)
+            parent.orderOut(nil)
+            return closed - before
+        }
+        #expect(pressWhileAsking(on: window(.borderless)) == 0)
+        #expect(pressWhileAsking(on: window(.titled)) == 1, "a sheet on the app's own window does not hold the panel")
+        outside.pressed(left: true, onIcon: false)
+        #expect(closed == 2, "once it is answered, a press elsewhere closes the panel again")
+    }
+
     @Test func onePanelTallerThanTheScreenScrolls() async throws {
         final class Model: ObservableObject { @Published var height: CGFloat = 3000 }
         struct Tall: View { @ObservedObject var m: Model; var body: some View { Color.red.frame(width: 200, height: m.height) } }
