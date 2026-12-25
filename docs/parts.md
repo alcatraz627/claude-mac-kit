@@ -61,7 +61,7 @@ variables an app's `Widget/build-widget.sh` sets.
 | Part | Gives the app | Start with |
 |---|---|---|
 | `WidgetHost` | The app's side: writes what the widget shows, asks for a redraw within a budget, hears its buttons, ends a widget left from before an update | `WidgetHost(folder:)`, `start()`, `publish(_:headline:)`, `on(_:)` |
-| `Widget/WidgetParts.swift` | What a widget reads and is drawn with | `WidgetFiles.state(_:)`, `WidgetHead`, `WidgetRow`, `WidgetFoot`, `WidgetButton` |
+| `Widget/WidgetParts.swift` | What a widget reads and is drawn with | `.widget(of:)` and `WidgetBrand` (whose it is), `WidgetFiles.state(_:)`, `WidgetHead`, `WidgetRow`, `WidgetFoot`, `WidgetButton` |
 
 The sync fills `Vendor/ClaudeMacWidget` in an app that has the folder, or whose build scripts name it.
 
