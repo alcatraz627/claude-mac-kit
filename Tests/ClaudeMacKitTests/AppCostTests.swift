@@ -10,6 +10,9 @@ private func cost(_ hours: [AppCost.Hour]) -> AppCost { AppCost(id: "a", name: "
     let c = cost([.init(h: hour - 5, c: 36, w: 9, s: 3600), .init(h: hour, c: 0, w: 0, s: 0)])
     #expect(c.day == 0.01 && c.widget == 0.0025 && !c.isHeavy)
     #expect(cost([]).day == 0)
+    var closed = c
+    closed.mem = 0
+    #expect(c.line == "1.0% \u{00B7} 1 MB" && closed.line == "1.0%", "an app that was closed at the last look has no 0 MB")
     #expect(cost([.init(h: hour, c: 200, w: 0, s: 3600)]).isHeavy && !cost([.init(h: hour, c: 100, w: 0, s: 600)]).isHeavy)
     let bars = c.bars(now: now)
     #expect(bars.count == 24 && bars[18] == 0.01 && bars[23] == nil && bars[0] == nil)

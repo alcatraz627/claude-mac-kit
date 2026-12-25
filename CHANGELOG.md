@@ -17,6 +17,7 @@ Newest first. The version is in `VERSION`.
 - `kit-sync.sh` makes `Vendor/ClaudeMacWidget` for an app whose scripts use it, and `--check` calls a missing one drift.
 
 ### Fixed
+- The cost chip leaves memory out for an app that was closed at the last reading. It said 0 MB.
 - A panel taller than the screen scrolls, so its last rows and buttons can be reached.
 - A panel stays open while a question asked from it waits for its answer.
 - A click on the icon right after a click elsewhere opens the panel at once.
