@@ -23,8 +23,9 @@ For an app with a window of its own. Set `KitPaint.app` (its colour), `KitPaint.
 | `KitPaint` | Surfaces, three levels of words, eight tints of equal weight, sizes that follow the text size | `KitPaint.font(13, .medium)`, `KitPaint.s(12)`, `KitPaint.ink2` |
 | `KitButton`, `KitIconButton` | Quiet, soft and main buttons. Their words are never cut unless `gives:` says they may be | `.buttonStyle(KitButton(.main))` |
 | `KitSegments`, `KitRadio`, `KitCheck`, `KitTick`, `KitStepper` | Choices, drawn alike | `KitSegments([("Page", nil, false)], chosen:) { }` |
-| `KitField`, `KitWell`, `KitPop` | A field, the ground of anything that holds a value, and a menu button | `KitField("Name", text:) { suffix }` |
+| `KitField`, `KitWell`, `KitPop` | A field, the ground of anything that holds a value, and a menu button. `joined:` keeps a file ending right behind its name | `KitField("Name", text:, joined: true) { Text(".pdf") }` |
 | `KitTile`, `KitChip`, `KitBar`, `KitKey` | What kind a row is, a state word, a share, a key | `KitTile("terminal", KitPaint.green)` |
+| `KitSheet` | A page of settings: one centred column, in line with the page name | `KitSheet { KitSettings("Look") { } }` |
 | `KitCard`, `KitHead`, `KitSettings`, `KitSetting`, `KitEmpty`, `KitCommandBox` | Cards, headings, settings rows, an empty place with its way on, a command to copy | `KitSettings("Look") { KitSetting("Theme") { } }` |
 
 ## Settings
