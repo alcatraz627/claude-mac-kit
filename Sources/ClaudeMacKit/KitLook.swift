@@ -244,11 +244,11 @@ public struct KitField<Before: View, After: View>: View {
         _text = text
     }
     public var body: some View {
-        HStack(spacing: joined ? -3 : P.s(6)) {
+        HStack(spacing: joined ? -1 : P.s(6)) {
             before
             if joined {
                 // As wide as its words, and never so wide that the ending is pushed out.
-                Text(text.isEmpty ? hint : text).font(P.font(13)).lineLimit(1).padding(.trailing, 3).opacity(0).overlay(alignment: .leading) { field }
+                Text(text.isEmpty ? hint : text).font(P.font(13)).lineLimit(1).padding(.trailing, 3).opacity(0).overlay(alignment: .leading) { field.padding(.trailing, 1).clipped() }
                 after
                 Spacer(minLength: 0)
             } else { field; after }
