@@ -14,6 +14,19 @@ Every part, what it gives an app and the call that starts it. The comments in ea
 | `ResizeEdge` | The edge of a floating window with no title bar: 14 points wide, 26 at the corners, with a glow. A panel under the menu bar gets it at its foot alone | `ResizeEdge(contentView)`, `ResizeEdge(contentView, parts: .bottom)` |
 | `VisualEffect` | The translucent backdrop | `.background(VisualEffect(material: .popover))` |
 
+## The look of a window
+
+For an app with a window of its own. Set `KitPaint.app` (its colour), `KitPaint.size` and `SettingsKit.paint` once at launch.
+
+| Part | Gives the app | Start with |
+|---|---|---|
+| `KitPaint` | Surfaces, three levels of words, eight tints of equal weight, sizes that follow the text size | `KitPaint.font(13, .medium)`, `KitPaint.s(12)`, `KitPaint.ink2` |
+| `KitButton`, `KitIconButton` | Quiet, soft and main buttons. Their words are never cut unless `gives:` says they may be | `.buttonStyle(KitButton(.main))` |
+| `KitSegments`, `KitRadio`, `KitCheck`, `KitTick`, `KitStepper` | Choices, drawn alike | `KitSegments([("Page", nil, false)], chosen:) { }` |
+| `KitField`, `KitWell`, `KitPop` | A field, the ground of anything that holds a value, and a menu button | `KitField("Name", text:) { suffix }` |
+| `KitTile`, `KitChip`, `KitBar`, `KitKey` | What kind a row is, a state word, a share, a key | `KitTile("terminal", KitPaint.green)` |
+| `KitCard`, `KitHead`, `KitSettings`, `KitSetting`, `KitEmpty`, `KitCommandBox` | Cards, headings, settings rows, an empty place with its way on, a command to copy | `KitSettings("Look") { KitSetting("Theme") { } }` |
+
 ## Settings
 
 | Part | Gives the app | Start with |
