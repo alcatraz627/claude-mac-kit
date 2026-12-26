@@ -236,6 +236,7 @@ public struct KitField<Before: View, After: View>: View {
     let hint: String, right: Bool, height: CGFloat, joined: Bool, before: Before, after: After, send: () -> Void
     @Binding var text: String
     @FocusState private var focused: Bool
+    @State private var cut = false
     let typing: (Bool) -> Void
     /// `joined` keeps what comes after right behind the words, as a file's ending stands to its name.
     public init(_ hint: String, text: Binding<String>, right: Bool = false, height: CGFloat = 30, joined: Bool = false, typing: @escaping (Bool) -> Void = { _ in }, send: @escaping () -> Void = {},
@@ -244,12 +245,16 @@ public struct KitField<Before: View, After: View>: View {
         _text = text
     }
     public var body: some View {
-        HStack(spacing: joined ? -1 : P.s(6)) {
+        HStack(spacing: joined ? 0 : P.s(6)) {
             before
             if joined {
                 // As wide as its words, and never so wide that the ending is pushed out.
-                Text(text.isEmpty ? hint : text).font(P.font(13)).lineLimit(1).padding(.trailing, 3).opacity(0).overlay(alignment: .leading) { field.padding(.trailing, 1).clipped() }
-                after
+                // A field with the keyboard is drawn a little wider than it is, so a name cut short stands further off.
+                let shown = text.isEmpty ? hint : text, whole = (shown as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: P.t(13))]).width
+                Text(shown).font(P.font(13)).lineLimit(1)
+                    .background(GeometryReader { space in Color.clear.onChange(of: space.size.width < whole - 1, initial: true) { cut = $1 } })
+                    .padding(.trailing, cut ? 0 : 3).opacity(0).overlay(alignment: .leading) { field }
+                after.padding(.leading, cut ? 5 : 0).offset(x: cut ? 0 : -2)
                 Spacer(minLength: 0)
             } else { field; after }
         }
